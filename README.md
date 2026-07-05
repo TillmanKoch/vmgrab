@@ -80,6 +80,7 @@ Use Cases:
 - `sudo` privileges (for `/proc/pid/mem` access)
 - Go 1.22+ (for building from source)
 - Optional: `virsh` for libvirt backend
+- Optional: `tcpdump` for `network-dump`
 
 ## Installation
 
@@ -116,6 +117,8 @@ See `.vmgrab.yaml.example` for configuration options.
 - `attack` - Complete attack demo on single VM (dump + search + cleanup)
 - `demo` - Full automated demonstration comparing standard vs confidential VMs
 - `disk-search` - Search VM disk files from host (proves LUKS encryption)
+- `network-dump` - Capture TCP/UDP traffic of a VM from the hypervisor side into PCAP
+- `network-analyze` - Analyze PCAP TCP/UDP flows, readable payloads, HTTP, DNS, and TLS metadata
 - `config` - Manage configuration (init, show, validate)
 
 ## Usage Example
@@ -140,6 +143,13 @@ sudo ./bin/vmgrab attack <vm-name> --pattern "sensitive-data"
 
 # Run full demo (standard VM vs confidential VM)
 sudo ./bin/vmgrab demo
+
+# Capture VM network traffic from the host-side interface
+sudo ./bin/vmgrab network-dump test-vm -o /tmp/vmgrab-net --duration 30s
+
+# Analyze captured TCP/UDP flows and optionally search readable payloads
+./bin/vmgrab network-analyze /tmp/vmgrab-net/test-vm.pcap
+./bin/vmgrab network-analyze /tmp/vmgrab-net/test-vm.pcap --search "VMGRAB_TEST_SECRET"
 ```
 
 ## Backends
@@ -154,7 +164,5 @@ The default backend is `procmem` as it works on any Linux system with QEMU proce
 - Standard libvirt VMs
 - Kata Containers (where QMP socket is occupied by runtime)
 - Any direct QEMU process
-
-
 
 
